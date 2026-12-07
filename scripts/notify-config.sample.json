@@ -1,10 +1,26 @@
 {
   "claude": {
-    "done":    { "title": "Claude 写完了",   "body": "交接已放 to-codex.md，轮到 Codex", "sound": "Notification.IM" },
-    "waiting": { "title": "Claude 等你拍板", "body": "有个决定要你选",                    "sound": "Notification.Reminder" }
+    "done": {
+      "title": "Claude 写完了",
+      "body": "交接已放 to-codex.md，轮到 Codex",
+      "sound": "Asterisk"
+    },
+    "waiting": {
+      "title": "Claude 等你拍板",
+      "body": "有个决定要你选",
+      "sound": "Exclamation"
+    }
   },
   "codex": {
-    "done":    { "title": "Codex 写完了",    "body": "报告在 from-codex.md，去验收",       "sound": "Notification.SMS" },
-    "waiting": { "title": "Codex 卡住了",    "body": "已写入 from-codex.md，转给 Claude",  "sound": "Notification.Reminder" }
+    "done": {
+      "title": "Codex 写完了",
+      "body": "报告在 from-codex.md，去验收",
+      "sound": "Beep"
+    },
+    "waiting": {
+      "title": "Codex 卡住了",
+      "body": "已写入 from-codex.md，转给 Claude",
+      "sound": "Hand"
+    }
   }
 }

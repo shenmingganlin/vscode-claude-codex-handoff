@@ -13,6 +13,7 @@ param(
   [ValidateSet('done','waiting')] [string]$Status = 'done',
   [string]$Title,
   [string]$Body,
+  [ValidateSet('Asterisk','Exclamation','Beep','Hand')] [string]$Sound,
   [string]$FallbackLog,
   [switch]$DryRun,
   [switch]$SimulateFailure
@@ -21,12 +22,14 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not $FallbackLog) { $FallbackLog = Join-Path $PSScriptRoot 'notify.log' }
 
-# 风格一默认文案 + 声音
+# 风格一默认文案 + 提示音。
+# 声音用 System.Media.SystemSounds（进程直接发声，不走通知管道，勿扰/专注助手拦不住）；
+# toast 本身设为静音，以免勿扰放过时的双响、以及不同系统上 toast 声音行为不一致。
 $defaults = @{
-  'Claude/done'    = @{ Title='Claude 写完了';   Body='交接已放 to-codex.md，轮到 Codex'; Sound='Notification.IM' }
-  'Claude/waiting' = @{ Title='Claude 等你拍板'; Body='有个决定要你选';                    Sound='Notification.Reminder' }
-  'Codex/done'     = @{ Title='Codex 写完了';    Body='报告在 from-codex.md，去验收';       Sound='Notification.SMS' }
-  'Codex/waiting'  = @{ Title='Codex 卡住了';    Body='已写入 from-codex.md，转给 Claude';  Sound='Notification.Reminder' }
+  'Claude/done'    = @{ Title='Claude 写完了';   Body='交接已放 to-codex.md，轮到 Codex'; Sound='Asterisk' }
+  'Claude/waiting' = @{ Title='Claude 等你拍板'; Body='有个决定要你选';                    Sound='Exclamation' }
+  'Codex/done'     = @{ Title='Codex 写完了';    Body='报告在 from-codex.md，去验收';       Sound='Beep' }
+  'Codex/waiting'  = @{ Title='Codex 卡住了';    Body='已写入 from-codex.md，转给 Claude';  Sound='Hand' }
 }
 
 $key = "$Agent/$Status"
@@ -71,7 +74,7 @@ $xml = @"
 <toast$scenario><visual><binding template="ToastGeneric">
   <text>$(Esc $entry.Title)</text><text>$(Esc $entry.Body)</text>
 </binding></visual>
-<audio src="ms-winsoundevent:$($entry.Sound)"/></toast>
+<audio silent="true"/></toast>
 "@
 
 if ($DryRun) {
@@ -86,6 +89,9 @@ if ($SimulateFailure) {
   Write-Fallback 'SimulateFailure'
   exit 0
 }
+
+# 声音：进程直接发声，勿扰/专注助手不影响。即使 toast 被吞，你也能听见。
+try { [System.Media.SystemSounds]::$($entry.Sound).Play() } catch { }
 
 try {
   [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
