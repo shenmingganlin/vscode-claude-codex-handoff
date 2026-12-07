@@ -1,0 +1,4 @@
+.agent-handoff/notify.log
+*.bak.*
+.pytest_cache/
+.superpowers/
