@@ -70,12 +70,19 @@ if (Test-Path $settings) {
   Write-Output "备份: $backup"
 }
 
-# 写回（合并已有 + 新条目）
+# 确保 .claude 目录存在（项目从未用过 Claude Code 时）
+$settingsDir = Split-Path $settings -Parent
+if ($settingsDir -and -not (Test-Path $settingsDir)) {
+  New-Item -ItemType Directory -Force -Path $settingsDir | Out-Null
+}
+
+# 写回（合并已有 + 新条目）。必须无 BOM：Claude Code 用 Node 的 JSON.parse，遇 BOM 会报错。
 $stopList = @($stops) + $newEntry
 $obj.hooks | Add-Member -NotePropertyName Stop -NotePropertyValue $stopList -Force
 
 $out = $obj | ConvertTo-Json -Depth 20
-Set-Content -Path $settings -Value $out -Encoding utf8
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+[System.IO.File]::WriteAllText($settings, $out, $utf8NoBom)
 Write-Output '已追加 Stop 钩子:'
 Write-Output ($newEntry | ConvertTo-Json -Depth 10)
 exit 0

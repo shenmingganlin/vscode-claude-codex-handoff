@@ -10,8 +10,8 @@
 1. 取工具包：git clone 本仓库到临时目录并 checkout 固定 tag（我会在提示里补上仓库地址与 tag，例如 https://github.com/<user>/vscode-claude-codex-handoff 的 v1.0.0）。
 2. 读懂本项目：读 CLAUDE.md、README、构建/测试入口，确认运行时、构建命令、测试命令、以及哪些操作有不可逆副作用或碰真实硬件/生产数据。
 3. 生成项目专属契约：用工具包 templates/AGENTS.md 填好占位符（{{PROJECT_NAME}} {{PROJECT_ROOT}} {{RUNTIME}} {{BUILD_CMD}} {{TEST_CMD}} {{SAFETY_BOUNDARIES}} {{ALLOWED_PATHS}} {{HANDOFF_DIR}}）写成项目根的 AGENTS.md；若已有 AGENTS.md 就【不覆盖】，把建议的差异给我看再问。
-4. 装通知：把 scripts/notify.ps1、VERSION、notify-config.sample.json 拷到本项目 .agent-handoff/。
-5. 接钩子：运行 scripts/install-hooks.ps1 -ProjectRoot 当前项目根，先备份、先给我看将追加的 Stop 条目 diff；我已有的其它钩子必须原样保留。
+4. 装通知：把 scripts/notify.ps1、VERSION 拷到本项目 .agent-handoff/；把 scripts/notify-config.sample.json 复制为 .agent-handoff/notify-config.json（改名，脚本只读这个名字，改了才会生效）。
+5. 接钩子：先运行 scripts/install-hooks.ps1 -ProjectRoot 当前项目根 -DryRun 把将追加的 Stop 条目给我看；我确认后再去掉 -DryRun 正式合并（它会先备份）。我已有的其它钩子必须原样保留。
 6. 建信箱：用 templates/to-codex.md、templates/from-codex.md 生成 handoff/ 两个文件（状态=空闲）。
 7. 冒烟：弹一条测试通知（notify.ps1 -Agent Claude -Status done）；若有快速且安全的测试命令，跑一次确认基线是绿的，否则跳过并说明原因。
 8. 交付：打印（a）部署完成检查清单，（b）【发给 Codex 的提示词】，（c）怎么验证装好了。

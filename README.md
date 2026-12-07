@@ -20,7 +20,7 @@
 
 不用记步骤，复制下面这段提示词，粘给 **Claude Code**（在你要部署的项目里打开它）即可全自动完成：
 
-```
+```text
 [见 BOOTSTRAP.md 里的「可复制提示词」区块，整段复制给 Claude Code]
 ```
 
@@ -38,7 +38,7 @@
 
 ## 通知长什么样
 
-```
+```text
 ┌────────────────────────────┐
 │ Claude 写完了                │  轻快 ding（Notification.IM）
 │ 交接已放 to-codex.md，轮到 Codex │
@@ -78,7 +78,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/notify.ps1 -Agent Cl
 
 ## 目录结构
 
-```
+```text
 ├─ README.md               # 本文件
 ├─ BOOTSTRAP.md            # 可复制的一键部署提示词
 ├─ VERSION                 # 语义化版本
@@ -88,8 +88,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/notify.ps1 -Agent Cl
 │  └─ from-codex.md        # 回复信箱
 ├─ scripts/
 │  ├─ notify.ps1           # 弹通知（-Agent Claude|Codex -Status done|waiting）
-│  ├─ notify-config.sample.json
-│  └─ install-hooks.ps1    # 合并 Claude Stop 钩子（备份+幂等）
+│  ├─ notify-config.sample.json   # 文案配置样本，部署时改名为 .agent-handoff/notify-config.json 才生效
+│  └─ install-hooks.ps1    # 合并 Claude Stop 钩子（备份+幂等，-DryRun 预览）
 ├─ docs/
 │  ├─ design.md            # 设计文档
 │  └─ protocol.md          # 信箱流程 / 两道验收 / 对抗性复验
