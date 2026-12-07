@@ -4,6 +4,8 @@ $fail=0; function Assert($c,$m){ if(-not $c){Write-Host "FAIL $m";$script:fail=1
 $a = Get-Content (Join-Path $root 'templates/AGENTS.md') -Raw -Encoding UTF8
 foreach($t in '{{PROJECT_NAME}}','{{PROJECT_ROOT}}','{{RUNTIME}}','{{BUILD_CMD}}','{{TEST_CMD}}','{{SAFETY_BOUNDARIES}}','{{ALLOWED_PATHS}}','{{HANDOFF_DIR}}'){ Assert ($a.Contains($t)) "AGENTS has $t" }
 Assert ($a -match '-Agent Codex') 'AGENTS notify clause'
+Assert ($a -match '反斜杠' -and $a -match '正斜杠') 'AGENTS notify clause warns backslash-only (Windows cmd)'
+Assert ($a -notmatch '\{\{PROJECT_ROOT\}\}/') 'AGENTS notify path must not use forward slash'
 $tc = Get-Content (Join-Path $root 'templates/to-codex.md') -Raw -Encoding UTF8
 Assert ($tc -match '当前任务' -and $tc -match 'from-codex\.md') 'to-codex content'
 $fc = Get-Content (Join-Path $root 'templates/from-codex.md') -Raw -Encoding UTF8

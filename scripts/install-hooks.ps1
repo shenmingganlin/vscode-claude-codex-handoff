@@ -13,8 +13,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$settings = Join-Path $ProjectRoot '.claude/settings.json'
-$notify = Join-Path $ProjectRoot '.agent-handoff/notify.ps1'
+$settings = Join-Path $ProjectRoot '.claude\settings.json'
+# 钩子由 cmd.exe 执行，反斜杠才不会报"路径语法不正确"；统一成正斜杠→反斜杠。
+$notify = (Join-Path $ProjectRoot '.agent-handoff\notify.ps1') -replace '/', '\'
 
 $raw = '{}'
 if (Test-Path $settings) { $raw = Get-Content $settings -Raw }

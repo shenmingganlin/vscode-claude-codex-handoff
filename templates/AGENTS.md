@@ -86,8 +86,12 @@ Codex 的执行规则：
 每次把回复写进 `{{HANDOFF_DIR}}/from-codex.md` 之后，**必须**运行一次通知脚本（这是回复动作的一部分）：
 
 ```bash
-powershell -NoProfile -ExecutionPolicy Bypass -File "{{PROJECT_ROOT}}/.agent-handoff/notify.ps1" -Agent Codex -Status <done|waiting>
+powershell -NoProfile -ExecutionPolicy Bypass -File "{{PROJECT_ROOT}}\.agent-handoff\notify.ps1" -Agent Codex -Status <done|waiting>
 ```
+
+- 任务完成 / 契约确认 → `-Status done`；卡住 / 需要人回答 → `-Status waiting`。
+- **路径必须用反斜杠 `\`，不要用正斜杠 `/`**：cmd.exe 执行正斜杠路径会报"语法不正确"并静默失败，通知就发不出来。
+- 脚本恒退出 0，报错也不影响你的任务。
 
 - 任务完成 / 契约确认 → `-Status done`
 - 卡住 / 需要人回答 → `-Status waiting`

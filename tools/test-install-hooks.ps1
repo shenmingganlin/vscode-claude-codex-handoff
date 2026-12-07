@@ -23,6 +23,7 @@ $stops = @($j.hooks.Stop)
 Assert ($stops.Count -eq 1) 'one Stop entry'
 Assert ($stops[0].hooks[0].command -match 'notify\.ps1' -and $stops[0].hooks[0].command -match '-Agent Claude') 'Stop content'
 Assert ($stops[0].hooks[0].command -match '"') 'path quoted'
+Assert ($stops[0].hooks[0].command -notmatch '/') 'hook path uses backslashes only (no forward slash)'
 Assert (@(Get-ChildItem (Join-Path $p '.claude') -Filter 'settings.json.bak.*').Count -eq 1) 'backup created'
 Assert (NoBom (Join-Path $p '.claude/settings.json')) 'settings.json written WITHOUT BOM'
 & powershell -NoProfile -ExecutionPolicy Bypass -File $inst -ProjectRoot $p | Out-Null
