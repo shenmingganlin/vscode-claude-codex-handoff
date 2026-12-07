@@ -22,6 +22,12 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not $FallbackLog) { $FallbackLog = Join-Path $PSScriptRoot 'notify.log' }
 
+# 执行痕迹：每次被调用都记一行，与通知成败无关，用于确认 Stop 钩子是否真的运行。
+try {
+  $traceLog = Join-Path $PSScriptRoot 'notify-trace.log'
+  Add-Content -Path $traceLog -Value ("[{0}] invoked {1}/{2}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Agent, $Status) -Encoding utf8
+} catch { }
+
 # 风格一默认文案 + 提示音。
 # 声音用 System.Media.SystemSounds（进程直接发声，不走通知管道，勿扰/专注助手拦不住）；
 # toast 本身设为静音，以免勿扰放过时的双响、以及不同系统上 toast 声音行为不一致。

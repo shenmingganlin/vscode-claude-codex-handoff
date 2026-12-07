@@ -2,3 +2,5 @@
 *.bak.*
 .pytest_cache/
 .superpowers/
+scripts/notify-trace.log
+scripts/notify.log
