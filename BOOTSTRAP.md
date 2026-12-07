@@ -7,7 +7,7 @@
 ```text
 我在 VS Code 里打开了当前项目，想用 vscode-claude-codex-handoff 工具包把「Claude Code 出计划 + Codex 出实现」的双 AI 协作装好。请你按下面步骤全自动完成，任何一步没把握就停下问我，不要擅自改我已有的配置：
 
-1. 取工具包：git clone 本仓库到临时目录并 checkout 固定 tag（我会在提示里补上仓库地址与 tag，例如 https://github.com/<user>/vscode-claude-codex-handoff 的 v1.0.0）。
+1. 取工具包：git clone --depth 1 --branch v1.0.0 https://github.com/shenmingganlin/vscode-claude-codex-handoff.git 到临时目录（例如 %TEMP%\\vscode-claude-codex-handoff）。
 2. 读懂本项目：读 CLAUDE.md、README、构建/测试入口，确认运行时、构建命令、测试命令、以及哪些操作有不可逆副作用或碰真实硬件/生产数据。
 3. 生成项目专属契约：用工具包 templates/AGENTS.md 填好占位符（{{PROJECT_NAME}} {{PROJECT_ROOT}} {{RUNTIME}} {{BUILD_CMD}} {{TEST_CMD}} {{SAFETY_BOUNDARIES}} {{ALLOWED_PATHS}} {{HANDOFF_DIR}}）写成项目根的 AGENTS.md；若已有 AGENTS.md 就【不覆盖】，把建议的差异给我看再问。
 4. 装通知：把 scripts/notify.ps1、VERSION 拷到本项目 .agent-handoff/；把 scripts/notify-config.sample.json 复制为 .agent-handoff/notify-config.json（改名，脚本只读这个名字，改了才会生效）。
