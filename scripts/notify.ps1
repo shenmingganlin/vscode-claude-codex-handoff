@@ -13,7 +13,7 @@ param(
   [ValidateSet('done','waiting')] [string]$Status = 'done',
   [string]$Title,
   [string]$Body,
-  [ValidateSet('Asterisk','Exclamation','Beep','Hand')] [string]$Sound,
+  [string]$Sound,
   [string]$FallbackLog,
   [switch]$DryRun,
   [switch]$SimulateFailure
@@ -28,14 +28,14 @@ try {
   Add-Content -Path $traceLog -Value ("[{0}] invoked {1}/{2}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Agent, $Status) -Encoding utf8
 } catch { }
 
-# 风格一默认文案 + 提示音。
-# 声音用 System.Media.SystemSounds（进程直接发声，不走通知管道，勿扰/专注助手拦不住）；
-# toast 本身设为静音，以免勿扰放过时的双响、以及不同系统上 toast 声音行为不一致。
+# 风格一默认文案 + 提示音（用 WAV 文件，不用 SystemSounds：
+# 本机系统音效方案为空会导致 SystemSounds 无声或回退成刺耳蜂鸣）。
+# WAV 在脚本目录的 sounds/ 下，四个声音各不同、清脆不刺耳。
 $defaults = @{
-  'Claude/done'    = @{ Title='Claude 写完了';   Body='交接已放 to-codex.md，轮到 Codex'; Sound='Asterisk' }
-  'Claude/waiting' = @{ Title='Claude 等你拍板'; Body='有个决定要你选';                    Sound='Exclamation' }
-  'Codex/done'     = @{ Title='Codex 写完了';    Body='报告在 from-codex.md，去验收';       Sound='Beep' }
-  'Codex/waiting'  = @{ Title='Codex 卡住了';    Body='已写入 from-codex.md，转给 Claude';  Sound='Hand' }
+  'Claude/done'    = @{ Title='Claude 写完了';   Body='交接已放 to-codex.md，轮到 Codex'; Sound='claude-done.wav' }
+  'Claude/waiting' = @{ Title='Claude 等你拍板'; Body='有个决定要你选';                    Sound='claude-waiting.wav' }
+  'Codex/done'     = @{ Title='Codex 写完了';    Body='报告在 from-codex.md，去验收';       Sound='codex-done.wav' }
+  'Codex/waiting'  = @{ Title='Codex 卡住了';    Body='已写入 from-codex.md，转给 Claude';  Sound='codex-waiting.wav' }
 }
 
 $key = "$Agent/$Status"
@@ -96,8 +96,17 @@ if ($SimulateFailure) {
   exit 0
 }
 
-# 声音：进程直接发声，勿扰/专注助手不影响。即使 toast 被吞，你也能听见。
-try { [System.Media.SystemSounds]::$($entry.Sound).Play() } catch { }
+# 声音：播 sounds/ 下的 WAV（进程直接播放，勿扰/专注助手不影响声音本身）。
+# 若指定的是 WAV 文件名则从 sounds/ 播；否则视为旧式名字、回退到 SystemSounds。
+try {
+  $wav = Join-Path $PSScriptRoot ('sounds\' + $entry.Sound)
+  if ($entry.Sound -match '\.wav$' -and (Test-Path $wav)) {
+    $player = New-Object System.Media.SoundPlayer($wav)
+    $player.PlaySync()
+  } elseif ($entry.Sound -match '^(Asterisk|Beep|Exclamation|Hand)$') {
+    [System.Media.SystemSounds]::$($entry.Sound).Play()
+  }
+} catch { }
 
 try {
   [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
